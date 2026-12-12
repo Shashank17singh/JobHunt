@@ -24,5 +24,5 @@ jobs:
       run: ruff check .
     - name: Run tests
       run: |
-        if [ -d tests ] || ls test_*.py 1> /dev/null 2>&1; then pytest; else echo 'No tests found, skipping'; fi
+        if [ -d tests ] || ls test_*.py 1> /dev/null 2>&1; then python -m pytest; else echo 'No tests found, skipping'; fi
 
