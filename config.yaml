@@ -30,8 +30,13 @@ filters:
     - '\b(ml|ai)\b.*\b(engineer|developer)\b'
     - '\bengineer\b.*\b(ml|ai|machine learning)\b'
     - '\bdata\s+science\b'
+    # --- Graduate and early-career roles ---
+    - '\b(new[- ]grad(?:uate)?|university grad(?:uate)?|graduate program(?:me)?)\b.*\b(software|engineering|data|ai|ml|technology)\b'
+    - '\b(software|engineering|data|ai|ml|technology)\b.*\b(new[- ]grad(?:uate)?|university grad(?:uate)?|graduate)\b'
+    - '\bfull[- ]stack\b.*\b(developer|engineer|intern)\b'
+    - '\banalytics (intern|engineer|analyst)\b'
     # --- Entry-Level / Internship Classifications ---
-    - '\bintern\b'
+    - '\bintern(?:ship)?\b'
     - '\btrainee\b'
     - '\bapprentice\b'
 
@@ -46,6 +51,8 @@ filters:
     # Note: data scientist / ML scientist are NOT excluded — they match
     # Shashank's ML/DS training, certifications, and NIELIT capstone.
 
+    - '\b(people partner|human resources|talent acquisition|recruitment|recruiting|content|finance|legal)\b'
+
   # Location Constraints (matched against "<location> <title>")
   locations:
     - bangalore
@@ -58,6 +65,11 @@ filters:
     - lucknow
     - kolkata
     - pune
+    - chennai
+    - ahmedabad
+    - chandigarh
+    - greater noida
+    - nalgonda
     - india
 
   allow_remote: true
@@ -75,6 +87,7 @@ max_per_digest: 5         # Maximum limit for drafting API calls per execution c
 # --- paths ------------------------------------------------------------------
 companies_file: companies.yaml
 profile_file: profile.json
+resume_file: JobHunt_Resume.tex
 seen_file: seen.json
 digest_file: out/digest.html
 tracker_csv: out/tracker.csv

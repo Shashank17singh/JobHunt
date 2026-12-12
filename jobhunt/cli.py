@@ -118,8 +118,7 @@ class JobPipeline:
             return 1
             
         self.draft_responses()
-        self.finalize_digest()
-        return 0
+        return 0 if self.finalize_digest() else 1
 
     def fetch_jobs(self) -> bool:
         print("\n[1/5] fetching boards")
@@ -142,7 +141,7 @@ class JobPipeline:
         print("\n[2/5] filtering")
         self.jobs = prefilter(self.jobs, self.filters)
         self.passed_filters = len(self.jobs)
-        self.jobs = self.store.unseen(self.jobs)
+        self.jobs = sorted(self.store.unseen(self.jobs), key=self.store.is_pending, reverse=True)
         
         print(f"  new since last run: {len(self.jobs)}")
         self.candidates = len(self.jobs)
@@ -192,8 +191,8 @@ class JobPipeline:
         threshold = float(self.cfg.get("score_threshold", 7.0))
         top_n = int(self.cfg.get("max_per_digest", 5))
         self.shortlist = sorted(
-            [j for j in self.jobs if (j.score or 0) >= threshold],
-            key=lambda j: j.score or 0,
+            [j for j in self.jobs if self.store.is_pending(j) or (j.score or 0) >= threshold],
+            key=lambda j: (self.store.is_pending(j), j.score or 0),
             reverse=True,
         )[:top_n]
         print(f"  {len(self.shortlist)} scored >= {threshold}")
@@ -260,23 +259,24 @@ class JobPipeline:
                     print(f"  ! failed to compile {tex_file.name}, attaching .tex instead")
                     self.attachments.append(tex_file)
 
-    def finalize_digest(self) -> None:
+    def finalize_digest(self) -> bool:
         print("\n[5/5] digest")
         subject, doc = digest_mod.build(self.shortlist, self.scanned, self.candidates, self.store.stats())
         path = digest_mod.write(doc, self.cfg.get("digest_file", "out/digest.html"))
         print(f"  wrote {path}")
 
+        self.store.record(self.jobs, self.shortlist)
         sent = False
-        if self.args.send:
+        if self.args.send and self.shortlist:
             try:
                 mailer.send(subject, doc, attachments=self.attachments)
-                sent = True
             except Exception as e:  # noqa: BLE001
                 print(f"  ! email failed ({type(e).__name__}: {e}) — digest still on disk")
-        else:
+            else:
+                self.store.mark_emailed(self.shortlist)
+                sent = True
+        elif not self.args.send:
             print("  --send not passed, email skipped")
-
-        self.store.record(self.jobs, emailed=sent)
         csv_path = self.store.export_csv(self.cfg.get("tracker_csv", "out/tracker.csv"))
 
         print(
@@ -285,6 +285,7 @@ class JobPipeline:
         )
         print(f"subject: {subject}")
         print(f"tracker: {self.store.stats()}  ({csv_path})")
+        return sent or not self.args.send or not self.shortlist
 
 
 def cmd_run(args) -> int:
