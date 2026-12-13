@@ -9,7 +9,11 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Skip the email, just build the digest artifact"
+        description: "Run matching without sending email or saving results"
+        type: boolean
+        default: false
+      validate_profile_only:
+        description: "Validate PROFILE_JSON without running matching"
         type: boolean
         default: false
 
@@ -28,8 +32,42 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        if: ${{ !inputs.validate_profile_only }}
+
+      - name: Validate profile
+        env:
+          PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
+          VALIDATE_PROFILE_ONLY: ${{ inputs.validate_profile_only }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          raw = os.environ["PROFILE_JSON"]
+          if not raw.strip():
+              raise SystemExit("::error::PROFILE_JSON is empty")
+          try:
+              profile = json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit("::error::PROFILE_JSON is not valid JSON") from None
+          if not isinstance(profile, dict):
+              raise SystemExit("::error::PROFILE_JSON must contain a JSON object")
+          for field in ("core_skills", "target_titles"):
+              if field not in profile:
+                  continue
+              items = profile[field]
+              if not isinstance(items, list) or any(
+                  not isinstance(item, str) or not item.strip() for item in items
+              ):
+                  raise SystemExit(f"::error::{field} must be a list of non-empty strings")
+          if os.environ["VALIDATE_PROFILE_ONLY"] != "true":
+              Path("profile.json").write_text(raw, encoding="utf-8")
+          print("PROFILE_JSON passed validation")
+          PY
 
       - name: Restore the dedupe store
+        if: ${{ !inputs.validate_profile_only }}
         # seen.json is what stops you being emailed the same job twice, so it
         # has to survive between runs. It is NOT committed: it is personal, and
         # a seen.json in the repo would mark every job as seen for anyone who
@@ -43,29 +81,17 @@ jobs:
             jobhunt-seen-
 
       - uses: actions/setup-python@v5
+        if: ${{ !inputs.validate_profile_only }}
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
+        if: ${{ !inputs.validate_profile_only }}
         run: pip install -r requirements.txt
 
-      - name: Write profile.json
-        # profile.json is gitignored (it is derived from your resume), so CI
-        # gets it from a secret. Create it locally with
-        #   python -m jobhunt profile --resume JobHunt_Resume.tex
-        # then paste the file contents into the PROFILE_JSON repo secret.
-        env:
-          PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
-        run: |
-          if [ -z "$PROFILE_JSON" ]; then
-            echo "::error::PROFILE_JSON secret is empty — see the README"
-            exit 1
-          fi
-          printf '%s' "$PROFILE_JSON" > profile.json
-          python -c "import json;json.load(open('profile.json'));print('profile.json parsed OK')"
-
       - name: Run the pipeline
+        if: ${{ !inputs.validate_profile_only }}
         env:
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'gemini' }}
           SCREEN_PROVIDER: ${{ vars.SCREEN_PROVIDER }}
@@ -90,23 +116,14 @@ jobs:
           python -m jobhunt run $flags
 
       - name: Save the dedupe store
-        if: always() && hashFiles('seen.json') != ''
+        if: ${{ always() && !inputs.validate_profile_only && !inputs.dry_run && hashFiles('seen.json') != '' }}
         uses: actions/cache/save@v4
         with:
           path: seen.json
           key: jobhunt-seen-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Upload digest
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: digest-${{ github.run_number }}
-          path: out/
-          retention-days: 14
-          if-no-files-found: ignore
-
       - name: Report the dedupe store
-        if: always()
+        if: ${{ always() && !inputs.validate_profile_only && !inputs.dry_run }}
         run: |
           if [ -f seen.json ]; then
             python -c "import json;print(f'tracking {len(json.load(open(\"seen.json\")))} postings')"
