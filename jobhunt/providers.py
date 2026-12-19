@@ -129,6 +129,12 @@ class GeminiProvider(Provider):
         return self._post(model, body)
 
 
+def _chat_messages(system: str, user: str) -> list[dict[str, str]]:
+    return ([{"role": "system", "content": system}] if system else []) + [
+        {"role": "user", "content": user}
+    ]
+
+
 class OpenAICompatProvider(Provider):
     name = "openai-compatible"
     required_env = "OPENAI_API_KEY"
@@ -144,12 +150,9 @@ class OpenAICompatProvider(Provider):
         json_mode: bool = False,
     ) -> str:
         base = os.getenv("LLM_BASE_URL", self.default_base).rstrip("/")
-        messages = ([{"role": "system", "content": system}] if system else []) + [
-            {"role": "user", "content": user}
-        ]
         payload: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": _chat_messages(system, user),
             "max_tokens": max_tokens,
             "temperature": 0.2,
         }
@@ -181,12 +184,9 @@ class OllamaProvider(Provider):
         json_mode: bool = False,
     ) -> str:
         base = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-        messages = ([{"role": "system", "content": system}] if system else []) + [
-            {"role": "user", "content": user}
-        ]
         payload: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": _chat_messages(system, user),
             "stream": False,
             "options": {"temperature": 0.2, "num_predict": max_tokens},
         }
