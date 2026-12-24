@@ -4,6 +4,12 @@ An automated, agentic job-search pipeline that pulls from ATS boards, prefilters
 
 ---
 
+## Verified scope and validation
+
+- **Functional / data scope:** The [company list](companies.yaml) contains **18 configured boards** across **3 ATS integrations** (Greenhouse, Lever and Ashby, implemented in [fetch.py](jobhunt/fetch.py)). These are configured targets, not a count of boards currently returning openings.
+- **Automated validation:** 62 pytest tests passed ([GitHub Actions run, 2026-12-18](https://github.com/Shashank17singh/JobHunt/actions/runs/50376122562), commit `77c22f5`). No measured statement or branch coverage percentage was verified.
+- **Measurement limits:** Live posting volume depends on external sources; no measured ranking accuracy, job-application success rate, or scraping throughput benchmark was found.
+
 ## Overview
 
 JobHunt is an autonomous job-search assistant that ingests open positions directly from public ATS endpoints (Greenhouse, Lever, and Ashby), removes irrelevant postings through deterministic title and location rules, and evaluates remaining candidates against your resume using a two-stage LLM evaluation pipeline. High-affinity roles receive automatically tailored application packages, including concise cover letters and suggested interview talking points.
