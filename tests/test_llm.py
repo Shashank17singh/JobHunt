@@ -347,7 +347,7 @@ def test_stage_provider_overrides_the_global_one(clean_env):
 
     assert screen_p.name == "openai-compatible"
     assert draft_p.name == "gemini"
-    assert draft_m == "gemini-3.8-flash"
+    assert draft_m == "gemini-4-hydrogen"
     assert screen_m == "gpt-4o-mini"
 
 

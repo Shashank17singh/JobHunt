@@ -217,7 +217,7 @@ PROVIDERS = {
 }
 
 DEFAULT_MODELS = {
-    "gemini": {"screen": "gemini-3.8-flash", "draft": "gemini-3.8-flash"},
+    "gemini": {"screen": "gemini-3.1-flash-lite", "draft": "gemini-4-hydrogen"},
     "openai-compatible": {"screen": "gpt-4o-mini", "draft": "gpt-4o"},
     "ollama": {"screen": "llama3.1", "draft": "llama3.1"},
 }
