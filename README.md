@@ -4,10 +4,10 @@
 
 **An automated job-search pipeline that pulls from Greenhouse, Lever, and Ashby boards, filters noise, scores matches, and drafts tailored kits**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![Python](https://img.shields.io/badge/Python-CLI%20Pipeline-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Daily%20Run-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-62%20Tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
 
 </div>
 
