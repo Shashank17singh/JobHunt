@@ -108,7 +108,7 @@ Score 0-10 on genuine fit:
   0-4   wrong seniority, wrong stack, or a hard requirement the candidate lacks
 
 Seniority mismatch is the most common failure: a 3-year engineer scoring an 8
-on a Staff role is wrong. Penalise it hard, in both directions — a senior
+on a Staff role is wrong. Penalise it hard, in both directions - a senior
 engineer does not want an internship either. Do the same for hard requirements
 the candidate plainly does not meet: security clearance, a specific degree, a
 named technology with a year count they cannot hit, or a country they cannot
@@ -165,7 +165,7 @@ def screen(
                 if jid:
                     results[str(jid)] = r
         except (LLMError, ValueError, KeyError, TypeError) as e:
-            print(f"  ! screen batch {n} failed ({type(e).__name__}: {e}) — skipping")
+            print(f"  ! screen batch {n} failed ({type(e).__name__}: {e}) - skipping")
             continue
 
         for j in batch:

@@ -1,4 +1,4 @@
-"""Build the daily HTML digest. Inline CSS only — Gmail strips <style> blocks."""
+"""Build the daily HTML digest. Inline CSS only - Gmail strips <style> blocks."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _section(label: str, body: str) -> str:
 def _card(j: Job) -> str:
     """Builds an HTML card summarizing a job and its draft kit."""
     d = j.draft or {}
-    meta = " · ".join(x for x in [j.company, j.location or "—", j.ats] if x)
+    meta = " · ".join(x for x in [j.company, j.location or "-", j.ats] if x)
 
     para = lambda t: (
         (
@@ -102,9 +102,9 @@ def build(
     """Builds the complete HTML digest for the daily run."""
     today = datetime.now(timezone.utc).strftime("%d %b %Y")
     subject = (
-        f"{len(jobs)} job{'s' if len(jobs) != 1 else ''} worth your time — {today}"
+        f"{len(jobs)} job{'s' if len(jobs) != 1 else ''} worth your time - {today}"
         if jobs
-        else f"No new matches today — {today}"
+        else f"No new matches today - {today}"
     )
 
     if jobs:

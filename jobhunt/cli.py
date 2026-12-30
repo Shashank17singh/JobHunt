@@ -52,13 +52,13 @@ def _load_profile(cfg: dict, allow_sample: bool) -> dict | None:
 
     sample = ROOT / "profile.example.json"
     if allow_sample and sample.exists():
-        print(f"  ! {path} missing — using {sample.name} for this dry run.")
+        print(f"  ! {path} missing - using {sample.name} for this dry run.")
         print(
             "    Build the real one: python -m jobhunt profile --resume JobHunt_Resume.tex"
         )
         return json.loads(sample.read_text(encoding="utf-8"))
 
-    print(f"missing {path} — run `python -m jobhunt profile --resume <file>` first")
+    print(f"missing {path} - run `python -m jobhunt profile --resume <file>` first")
     return None
 
 
@@ -133,7 +133,7 @@ class JobPipeline:
             
         self.scanned = len(self.jobs)
         if not self.scanned:
-            print("no postings fetched — check the slugs in companies.yaml")
+            print("no postings fetched - check the slugs in companies.yaml")
             return False
         return True
 
@@ -161,7 +161,7 @@ class JobPipeline:
         scorer = "keyword" if self.args.scorer == "keyword" else "llm"
         
         if scorer == "keyword":
-            print(f"\n[3/5] screening {len(self.jobs)} jobs (keyword stub — DEV ONLY)")
+            print(f"\n[3/5] screening {len(self.jobs)} jobs (keyword stub - DEV ONLY)")
             llm.keyword_screen(self.jobs, self.profile)
         else:
             try:
@@ -271,7 +271,7 @@ class JobPipeline:
             try:
                 mailer.send(subject, doc, attachments=self.attachments)
             except Exception as e:  # noqa: BLE001
-                print(f"  ! email failed ({type(e).__name__}: {e}) — digest still on disk")
+                print(f"  ! email failed ({type(e).__name__}: {e}) - digest still on disk")
             else:
                 self.store.mark_emailed(self.shortlist)
                 sent = True

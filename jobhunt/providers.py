@@ -101,7 +101,7 @@ class GeminiProvider(Provider):
             if reason == "MAX_TOKENS" or (not text and reason not in (None, "STOP")):
                 raise LLMError(
                     f"gemini stopped early (finishReason={reason}) with "
-                    f"{len(text)} chars of output — raise max_tokens for this stage"
+                    f"{len(text)} chars of output - raise max_tokens for this stage"
                 )
             if not text:
                 raise LLMError(f"gemini returned no text: {r.text[:300]}")

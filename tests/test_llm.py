@@ -84,7 +84,7 @@ def scores_reply(jobs, score=8.0, reason="fits"):
         ('```\n[{"a": 1}]\n```', [{"a": 1}]),
         ('Here is the JSON you asked for:\n[{"a": 1}]', [{"a": 1}]),
         ('[{"a": 1}]\n\nLet me know if you need anything else!', [{"a": 1}]),
-        ('```json\nSure —\n{"a": 1}\n```\nDone.', {"a": 1}),
+        ('```json\nSure -\n{"a": 1}\n```\nDone.', {"a": 1}),
         ('  {"a": 1}  ', {"a": 1}),
     ],
 )
