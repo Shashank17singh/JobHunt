@@ -13,6 +13,8 @@
 
 ---
 
+![JobHunt System Architecture](JobHunt.jpg)
+
 ## Verified scope and validation
 
 - **Functional / data scope:** The [company list](companies.yaml) contains **18 configured boards** across **3 ATS integrations** (Greenhouse, Lever and Ashby, implemented in [fetch.py](jobhunt/fetch.py)). These are configured targets, not a count of boards currently returning openings.
